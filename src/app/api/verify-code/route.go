@@ -1,6 +1,7 @@
 package route
 
 import (
+	"crypto/subtle"
 	"log"
 	"net/http"
 	"net/url"
@@ -11,6 +12,8 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
+
+const maxVerifyAttempts = 5
 
 type verifyRequest struct {
 	Username string `json:"username"`
@@ -46,16 +49,34 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error Verifying User"))
 		return
 	}
+	if user.IsVerified {
+		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Account is already verified."))
+		return
+	}
+	if user.VerifyCodeAttempts >= maxVerifyAttempts {
+		api.Respond(w, http.StatusTooManyRequests, api.ErrorPayload("Too many failed verification attempts. Please sign up again to get a new code."))
+		return
+	}
 	if !user.VerifyCodeExpiry.After(time.Now()) {
 		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Verification code is Expired, Please sign up again to get a new code."))
 		return
 	}
-	if user.VerifyCode != input.Code {
+	if subtle.ConstantTimeCompare([]byte(user.VerifyCode), []byte(input.Code)) != 1 {
+		if _, incErr := collection.UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{
+			"$inc": bson.M{"verifyCodeAttempts": 1},
+		}); incErr != nil {
+			log.Printf("increment verification attempts: %v", incErr)
+		}
 		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Incorrect Verification Code."))
 		return
 	}
 	if _, err := collection.UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{
 		"$set": bson.M{"isVerified": true},
+		"$unset": bson.M{
+			"verifyCode":         "",
+			"verifyCodeExpiry":   "",
+			"verifyCodeAttempts": "",
+		},
 	}); err != nil {
 		log.Printf("verify user account: %v", err)
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error Verifying User"))

@@ -8,12 +8,16 @@ export const metadata: Metadata = {
 };
 
 type AccountVerifyPageProps = {
-  params: {
+  params: Promise<{
     username: string;
-  };
+  }>;
 };
 
-export default function AccountVerifyPage({ params }: AccountVerifyPageProps) {
+export default async function AccountVerifyPage({
+  params,
+}: AccountVerifyPageProps) {
+  const { username } = await params;
+
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-12 md:px-8">
       <section className="w-full max-w-lg rounded-[2rem] border border-border/70 bg-white p-7 shadow-2xl shadow-primary/10 sm:p-10">
@@ -23,9 +27,9 @@ export default function AccountVerifyPage({ params }: AccountVerifyPageProps) {
           <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><Sparkles className="h-3.5 w-3.5" /> One last step</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Check your inbox.</h1>
           <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">Enter the verification code we sent to your email to activate your account.</p>
-          <p className="mt-2 text-sm font-semibold text-foreground">@{params.username}</p>
+          <p className="mt-2 text-sm font-semibold text-foreground">@{username}</p>
         </div>
-        <UserVerifyForm username={params.username} />
+        <UserVerifyForm username={username} />
         <p className="mt-7 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5" /> Your account details stay private</p>
         <Link href="/" className="mt-6 inline-flex w-full items-center justify-center gap-2 text-sm font-bold"><MessageCircle className="h-4 w-4 text-primary" /> mysterymessage</Link>
       </section>

@@ -94,7 +94,7 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		_, err = collection.UpdateOne(r.Context(), bson.M{"_id": existingEmail.ID}, bson.M{
 			"$set": bson.M{
 				"password": string(passwordHash), "verifyCode": code,
-				"verifyCodeExpiry": expiry,
+				"verifyCodeExpiry": expiry, "verifyCodeAttempts": 0,
 			},
 		})
 		if err != nil {

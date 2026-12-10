@@ -40,6 +40,7 @@ type User struct {
 	Password           string        `bson:"password" json:"password"`
 	VerifyCode         string        `bson:"verifyCode" json:"verifyCode"`
 	VerifyCodeExpiry   time.Time     `bson:"verifyCodeExpiry" json:"verifyCodeExpiry"`
+	VerifyCodeAttempts int           `bson:"verifyCodeAttempts" json:"-"`
 	IsVerified         bool          `bson:"isVerified" json:"isVerified"`
 	IsAcceptingMessage bool          `bson:"isAcceptingMessage" json:"isAcceptingMessage"`
 	Messages           []Message     `bson:"messages" json:"messages"`
@@ -98,16 +99,12 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, destination any) error {
 }
 
 func AuthenticatedUser(r *http.Request) (*SessionUser, error) {
-	baseURL := os.Getenv("NEXTAUTH_URL_INTERNAL")
+	baseURL := strings.TrimSpace(os.Getenv("NEXTAUTH_URL_INTERNAL"))
 	if baseURL == "" {
-		baseURL = os.Getenv("NEXTAUTH_URL")
+		baseURL = strings.TrimSpace(os.Getenv("NEXTAUTH_URL"))
 	}
 	if baseURL == "" {
-		scheme := r.Header.Get("X-Forwarded-Proto")
-		if scheme == "" {
-			scheme = "http"
-		}
-		baseURL = scheme + "://" + r.Host
+		return nil, errors.New("NEXTAUTH_URL or NEXTAUTH_URL_INTERNAL must be configured")
 	}
 
 	sessionURL, err := url.JoinPath(baseURL, "/api/auth/session")

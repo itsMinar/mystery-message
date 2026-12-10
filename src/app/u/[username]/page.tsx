@@ -10,14 +10,16 @@ export const metadata: Metadata = {
 };
 
 type SendMessagePageProps = {
-  params: {
+  params: Promise<{
     username: string;
-  };
+  }>;
 };
 
 export default async function SendMessagePage({
   params,
 }: SendMessagePageProps) {
+  const { username } = await params;
+
   return (
     <main className="flex flex-1 items-center px-5 py-12 md:px-8">
       <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-white shadow-2xl shadow-primary/10 md:grid-cols-[0.85fr_1.15fr]">
@@ -27,7 +29,7 @@ export default async function SendMessagePage({
           <div className="relative mt-12 md:mt-0">
             <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10"><Sparkles className="h-6 w-6" /></span>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">A note for</p>
-            <h1 className="mt-2 break-all text-4xl font-black tracking-tight">@{params.username}</h1>
+            <h1 className="mt-2 break-all text-4xl font-black tracking-tight">@{username}</h1>
             <p className="mt-4 max-w-sm leading-7 text-white/75">Say something kind, funny, or real. Your identity stays a mystery.</p>
           </div>
           <div className="relative mt-8 flex items-center gap-2 text-sm text-white/70"><ShieldCheck className="h-4 w-4" /> Always anonymous</div>
@@ -38,7 +40,7 @@ export default async function SendMessagePage({
             <h2 className="text-3xl font-black tracking-tight">Send a little mystery.</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">No names, no pressure. Just leave them a message.</p>
           </div>
-          <SendMessageForm username={params.username} />
+          <SendMessageForm username={username} />
           <Separator className="my-7" />
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <p className="text-sm text-muted-foreground">Want your own anonymous inbox?</p>

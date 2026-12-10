@@ -1,29 +1,43 @@
 import mongoose from 'mongoose';
 
-type ConnectionObject = {
-  isConnected?: number;
+type MongooseCache = {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
 };
 
-const connection: ConnectionObject = {};
+const globalForMongoose = globalThis as typeof globalThis & {
+  __mongooseCache?: MongooseCache;
+};
 
-async function dbConnect(): Promise<void> {
-  if (connection.isConnected) {
-    console.log('Already connected to database');
-    return;
+const cached =
+  globalForMongoose.__mongooseCache ??
+  (globalForMongoose.__mongooseCache = { conn: null, promise: null });
+
+async function dbConnect(): Promise<typeof mongoose> {
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
   }
 
-  try {
-    const db = await mongoose.connect(process.env.MONGODB_URI || '', {
-      dbName: 'mystery-message',
-    });
-
-    connection.isConnected = db.connections[0].readyState;
-
-    console.log('DB Connected Successfully!');
-  } catch (error) {
-    console.log('Database Connection Failed', error);
-    process.exit(1);
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI is not configured');
   }
+
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(uri, {
+        dbName: 'mystery-message',
+        serverSelectionTimeoutMS: 5000,
+        maxPoolSize: 10,
+      })
+      .catch((error) => {
+        cached.promise = null;
+        throw error;
+      });
+  }
+
+  cached.conn = await cached.promise;
+  return cached.conn;
 }
 
 export default dbConnect;

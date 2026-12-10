@@ -11,45 +11,44 @@ export const authOptions: NextAuthOptions = {
       name: 'Credentials',
 
       credentials: {
-        email: { label: 'Email', type: 'text' },
+        identifier: { label: 'Email or Username', type: 'text' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials: any, req): Promise<any> {
+      async authorize(credentials): Promise<any> {
+        const identifier = credentials?.identifier?.trim().toLowerCase();
+        const password = credentials?.password;
+
+        if (!identifier || !password) {
+          throw new Error('Invalid credentials');
+        }
+
         await dbConnect();
 
-        try {
-          const user = await UserModel.findOne({
-            $or: [
-              {
-                email: credentials.identifier,
-              },
-              {
-                username: credentials.identifier.toLocaleLowerCase(),
-              },
-            ],
-          });
+        const user = await UserModel.findOne({
+          $or: [{ email: identifier }, { username: identifier }],
+        });
 
-          if (!user) {
-            throw new Error('No User found with this Email or Username');
-          }
-
-          if (!user.isVerified) {
-            throw new Error('Please verify your account first before login.');
-          }
-
-          const isPasswordCorrect = await bcrypt.compare(
-            credentials.password,
-            user.password
-          );
-
-          if (isPasswordCorrect) {
-            return user;
-          } else {
-            throw new Error('Incorrect Password.');
-          }
-        } catch (error: any) {
-          throw new Error(error);
+        if (!user) {
+          throw new Error('Invalid credentials');
         }
+
+        const isPasswordCorrect = await bcrypt.compare(password, user.password);
+
+        if (!isPasswordCorrect) {
+          throw new Error('Invalid credentials');
+        }
+
+        if (!user.isVerified) {
+          throw new Error('Please verify your account first before login.');
+        }
+
+        return {
+          _id: user._id.toString(),
+          username: user.username,
+          email: user.email,
+          isVerified: user.isVerified,
+          isAcceptingMessage: user.isAcceptingMessage,
+        };
       },
     }),
   ],
