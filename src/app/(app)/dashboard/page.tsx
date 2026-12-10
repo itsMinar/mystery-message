@@ -135,10 +135,10 @@ export default function DashboardPage() {
           <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             <Sparkles className="h-3.5 w-3.5" /> Your private corner
           </p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Your message board</h1>
+          <h1 className="text-3xl font-black tracking-tight sm:text-5xl">Your message board</h1>
           <p className="mt-3 text-muted-foreground">A little space for the honest things people want to tell you.</p>
         </div>
-        <Button variant="outline" className="rounded-full bg-card" onClick={() => fetchMessages(true)} disabled={isLoading}>
+        <Button variant="outline" className="w-full rounded-full bg-card md:w-auto" onClick={() => fetchMessages(true)} disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCcw className="mr-2 h-4 w-4" />}
           Refresh inbox
         </Button>

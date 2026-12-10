@@ -55,7 +55,7 @@ export default function HomePage() {
             Anonymous messaging, crafted for honesty
           </div>
 
-          <h1 className="max-w-3xl text-5xl font-black leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">
+          <h1 className="max-w-3xl text-4xl font-black leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">
             Say what you
             <br />
             <span className="bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">
