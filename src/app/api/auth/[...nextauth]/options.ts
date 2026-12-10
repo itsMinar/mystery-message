@@ -4,6 +4,30 @@ import bcrypt from 'bcryptjs';
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+const loginAttempts = new Map<string, number[]>();
+
+function allowLoginAttempt(key: string): boolean {
+  const now = Date.now();
+  const cutoff = now - LOGIN_WINDOW_MS;
+  const recent = (loginAttempts.get(key) ?? []).filter((ts) => ts > cutoff);
+  if (recent.length >= LOGIN_MAX_ATTEMPTS) {
+    loginAttempts.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  loginAttempts.set(key, recent);
+  if (loginAttempts.size > 5000) {
+    for (const [k, entries] of loginAttempts) {
+      if (entries.length === 0 || entries[entries.length - 1] <= cutoff) {
+        loginAttempts.delete(k);
+      }
+    }
+  }
+  return true;
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -20,6 +44,10 @@ export const authOptions: NextAuthOptions = {
 
         if (!identifier || !password) {
           throw new Error('Invalid credentials');
+        }
+
+        if (!allowLoginAttempt(identifier)) {
+          throw new Error('Too many login attempts. Please try again later.');
         }
 
         await dbConnect();

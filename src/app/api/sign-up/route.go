@@ -30,6 +30,11 @@ type signUpRequest struct {
 }
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if !api.AllowRateLimit("signup:"+api.ClientIP(r), 5, 15*time.Minute) {
+		api.Respond(w, http.StatusTooManyRequests, api.ErrorPayload("Too many sign-up attempts. Please try again later."))
+		return
+	}
+
 	var input signUpRequest
 	if err := api.DecodeJSON(w, r, &input); err != nil {
 		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Invalid request body"))
@@ -38,8 +43,8 @@ func POST(w http.ResponseWriter, r *http.Request) {
 
 	input.Username = strings.ToLower(strings.TrimSpace(input.Username))
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
-	if !validUsername.MatchString(input.Username) || len(input.Password) < 6 {
-		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Invalid username or password"))
+	if !validUsername.MatchString(input.Username) || len(input.Password) < 8 || len(input.Password) > 72 {
+		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Invalid username or password (password must be 8–72 characters)"))
 		return
 	}
 	parsedEmail, err := mail.ParseAddress(input.Email)
@@ -57,13 +62,25 @@ func POST(w http.ResponseWriter, r *http.Request) {
 
 	var existingUsername api.User
 	err = collection.FindOne(r.Context(), bson.M{
-		"username": input.Username, "isVerified": true,
+		"username": input.Username,
 	}).Decode(&existingUsername)
 	if err == nil {
-		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Username is already taken."))
-		return
-	}
-	if err != mongo.ErrNoDocuments {
+		if existingUsername.IsVerified {
+			api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Username is already taken."))
+			return
+		}
+		if existingUsername.Email != input.Email {
+			if existingUsername.VerifyCodeExpiry.After(time.Now()) {
+				api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Username is already taken."))
+				return
+			}
+			if _, delErr := collection.DeleteOne(r.Context(), bson.M{"_id": existingUsername.ID}); delErr != nil {
+				log.Printf("clean up expired unverified username: %v", delErr)
+				api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error Registering User"))
+				return
+			}
+		}
+	} else if err != mongo.ErrNoDocuments {
 		log.Printf("check username during registration: %v", err)
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error Registering User"))
 		return
@@ -93,8 +110,8 @@ func POST(w http.ResponseWriter, r *http.Request) {
 	case err == nil:
 		_, err = collection.UpdateOne(r.Context(), bson.M{"_id": existingEmail.ID}, bson.M{
 			"$set": bson.M{
-				"password": string(passwordHash), "verifyCode": code,
-				"verifyCodeExpiry": expiry, "verifyCodeAttempts": 0,
+				"username": input.Username, "password": string(passwordHash),
+				"verifyCode": code, "verifyCodeExpiry": expiry, "verifyCodeAttempts": 0,
 			},
 		})
 		if err != nil {
@@ -137,8 +154,13 @@ func sendVerificationEmail(ctx context.Context, email, username, code string) er
 		return fmt.Errorf("RESEND_API_KEY is not configured")
 	}
 
+	from := strings.TrimSpace(os.Getenv("EMAIL_FROM"))
+	if from == "" {
+		from = "onboarding@resend.dev"
+	}
+
 	body := map[string]any{
-		"from":    "onboarding@resend.dev",
+		"from":    from,
 		"to":      []string{email},
 		"subject": "Verification code | Mystery Message",
 		"html": fmt.Sprintf(

@@ -47,6 +47,9 @@ func GET(w http.ResponseWriter, r *http.Request) {
 }
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if !api.RequireSameOrigin(w, r) {
+		return
+	}
 	sessionUser, ok := api.RequireUser(w, r)
 	if !ok {
 		return

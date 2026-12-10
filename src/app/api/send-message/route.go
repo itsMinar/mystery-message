@@ -17,6 +17,11 @@ type sendMessageRequest struct {
 }
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if !api.AllowRateLimit("send:"+api.ClientIP(r), 10, time.Minute) {
+		api.Respond(w, http.StatusTooManyRequests, api.ErrorPayload("Too many messages sent. Please slow down."))
+		return
+	}
+
 	var input sendMessageRequest
 	if err := api.DecodeJSON(w, r, &input); err != nil {
 		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Invalid request body"))
@@ -36,7 +41,7 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var user api.User
-	err = collection.FindOne(r.Context(), bson.M{"username": input.Username}).Decode(&user)
+	err = collection.FindOne(r.Context(), bson.M{"username": input.Username, "isVerified": true}).Decode(&user)
 	if err == mongo.ErrNoDocuments {
 		api.Respond(w, http.StatusNotFound, api.ErrorPayload("User not found"))
 		return

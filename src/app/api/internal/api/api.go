@@ -25,6 +25,9 @@ const databaseName = "mystery-message"
 var (
 	clientMu sync.Mutex
 	client   *mongo.Client
+
+	rateLimitMu sync.Mutex
+	rateLimits  = map[string][]time.Time{}
 )
 
 type Message struct {
@@ -165,4 +168,77 @@ func ObjectID(id string) (bson.ObjectID, error) {
 
 func ErrorPayload(message string) map[string]any {
 	return map[string]any{"success": false, "message": message}
+}
+
+func ClientIP(r *http.Request) string {
+	if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
+		if idx := strings.IndexByte(xff, ','); idx != -1 {
+			xff = xff[:idx]
+		}
+		if ip := strings.TrimSpace(xff); ip != "" {
+			return ip
+		}
+	}
+	if realIP := strings.TrimSpace(r.Header.Get("X-Real-IP")); realIP != "" {
+		return realIP
+	}
+	return r.RemoteAddr
+}
+
+func AllowRateLimit(key string, limit int, window time.Duration) bool {
+	now := time.Now()
+	cutoff := now.Add(-window)
+
+	rateLimitMu.Lock()
+	defer rateLimitMu.Unlock()
+
+	timestamps := rateLimits[key]
+	valid := timestamps[:0]
+	for _, ts := range timestamps {
+		if ts.After(cutoff) {
+			valid = append(valid, ts)
+		}
+	}
+	if len(valid) >= limit {
+		rateLimits[key] = valid
+		return false
+	}
+	rateLimits[key] = append(valid, now)
+
+	// Periodically prune stale keys to keep memory bounded
+	if len(rateLimits) > 5000 {
+		for k, entries := range rateLimits {
+			if len(entries) == 0 || !entries[len(entries)-1].After(cutoff) {
+				delete(rateLimits, k)
+			}
+		}
+	}
+	return true
+}
+
+func RequireSameOrigin(w http.ResponseWriter, r *http.Request) bool {
+	allowedBase := strings.TrimSpace(os.Getenv("NEXTAUTH_URL"))
+	if allowedBase == "" {
+		return true
+	}
+	allowedURL, err := url.Parse(allowedBase)
+	if err != nil || allowedURL.Host == "" {
+		return true
+	}
+
+	origin := strings.TrimSpace(r.Header.Get("Origin"))
+	if origin == "" {
+		origin = strings.TrimSpace(r.Header.Get("Referer"))
+	}
+	if origin == "" {
+		Respond(w, http.StatusForbidden, ErrorPayload("Missing Origin header"))
+		return false
+	}
+
+	parsedOrigin, err := url.Parse(origin)
+	if err != nil || !strings.EqualFold(parsedOrigin.Scheme, allowedURL.Scheme) || !strings.EqualFold(parsedOrigin.Host, allowedURL.Host) {
+		Respond(w, http.StatusForbidden, ErrorPayload("Invalid request origin"))
+		return false
+	}
+	return true
 }

@@ -14,18 +14,13 @@ export const metadata: Metadata = {
   keywords: [
     'Mystery Message',
     'Anonymous messaging',
-    'Secure messaging',
     'Private messaging',
-    'Encrypted messages',
     'Anonymous chat',
     'Confidential communication',
     'Privacy messaging',
     'Anonymous texts',
-    'Secure chat',
     'Private messages',
     'Anonymous platform',
-    'End-to-end encryption',
-    'Secure chat',
     'Anonymous board',
     'Private chat',
     'Online messaging',
@@ -52,8 +47,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <AuthProvider>
-        <body className={inter.className}>
+      <body className={inter.className}>
+        <AuthProvider>
           {children}
           <Toaster
             toastOptions={{
@@ -65,8 +60,8 @@ export default function RootLayout({
               },
             }}
           />
-        </body>
-      </AuthProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

@@ -40,7 +40,7 @@ func GET(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(user.Messages) == 0 {
-		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("No Message Found"))
+		api.Respond(w, http.StatusOK, map[string]any{"success": true, "messages": []api.Message{}})
 		return
 	}
 	sort.Slice(user.Messages, func(i, j int) bool {

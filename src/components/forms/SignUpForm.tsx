@@ -50,7 +50,7 @@ export default function SignUpForm() {
 
         try {
           const { data } = await axios.get(
-            `/api/check-username-unique?username=${username}`
+            `/api/check-username-unique?username=${encodeURIComponent(username)}`
           );
 
           let message = data.message;
@@ -75,7 +75,7 @@ export default function SignUpForm() {
     try {
       const response = await axios.post<ApiResponse>('/api/sign-up', data);
       toast.success(response.data.message);
-      router.replace(`/verify/${username}`);
+      router.replace(`/verify/${encodeURIComponent(data.username)}`);
     } catch (error) {
       console.error('Error in sign-up of User', error);
       const axiosError = error as AxiosError<ApiResponse>;

@@ -156,12 +156,12 @@ This document summarizes the security vulnerabilities, runtime bugs, architectur
    - [x] Remove `process.exit(1)` and cache connection in `src/lib/dbConnect.ts`
    - [x] Harden `verify-code` (constant-time compare, clear code after use, attempt limit) and `options.ts` (generic errors, lowercased email, minimal user DTO)
 2. **Pre-Launch (Abuse Prevention & Reliability):**
-   - [ ] Add rate limiting on `send-message`, `sign-up`, `verify-code`, and `auth`
-   - [ ] Add security headers in `next.config.mjs` and `Origin` checks on Go mutation routes
-   - [ ] Configure `EMAIL_FROM` with a verified Resend domain
-   - [ ] Require `isVerified: true` in `send-message` and fix unverified username handling
-   - [ ] Fix frontend bugs (`SignUpForm`, `MessageCard`, `dashboard`, `layout.tsx`)
-   - [ ] Return `200 OK` with `[]` for empty inbox in `get-messages`
+   - [x] Add rate limiting on `send-message`, `sign-up`, `verify-code`, and `auth` *(in-memory limiter added; use Redis/WAF for multi-instance deployments)*
+   - [x] Add security headers in `next.config.mjs` and `Origin` checks on Go mutation routes
+   - [x] Configure `EMAIL_FROM` with a verified Resend domain *(reads `EMAIL_FROM` env var, documented in `.env.sample`)*
+   - [x] Require `isVerified: true` in `send-message` and fix unverified username handling
+   - [x] Fix frontend bugs (`SignUpForm`, `MessageCard`, `dashboard`, `layout.tsx`)
+   - [x] Return `200 OK` with `[]` for empty inbox in `get-messages`
 3. **Scale & Operations:**
    - [ ] Migrate `messages` to a separate MongoDB collection with pagination and indexes
    - [ ] Add `/api/health`, structured logging, error monitoring, tests, and CI/CD

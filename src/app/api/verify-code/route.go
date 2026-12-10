@@ -21,6 +21,11 @@ type verifyRequest struct {
 }
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if !api.AllowRateLimit("verify:"+api.ClientIP(r), 10, 15*time.Minute) {
+		api.Respond(w, http.StatusTooManyRequests, api.ErrorPayload("Too many verification attempts. Please try again later."))
+		return
+	}
+
 	var input verifyRequest
 	if err := api.DecodeJSON(w, r, &input); err != nil {
 		api.Respond(w, http.StatusBadRequest, api.ErrorPayload("Invalid request body"))
