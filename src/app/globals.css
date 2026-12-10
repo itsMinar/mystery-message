@@ -1,70 +1,83 @@
 @tailwind base;
-  @tailwind components;
-  @tailwind utilities;
+@tailwind components;
+@tailwind utilities;
 
-  @layer base {
-    :root {
-      --background: 240 20% 98%;
-      --foreground: 240 20% 12%;
-      --card: 0 0% 100%;
-      --card-foreground: 240 20% 12%;
-      --popover: 0 0% 100%;
-      --popover-foreground: 240 20% 12%;
-      --primary: 258 78% 58%;
-      --primary-foreground: 0 0% 100%;
-      --secondary: 250 30% 95%;
-      --secondary-foreground: 240 20% 20%;
-      --muted: 240 14% 94%;
-      --muted-foreground: 240 8% 46%;
-      --accent: 258 100% 96%;
-      --accent-foreground: 258 65% 35%;
-      --destructive: 0 72% 54%;
-      --destructive-foreground: 0 0% 100%;
-      --border: 240 14% 89%;
-      --input: 240 14% 89%;
-      --ring: 258 78% 58%;
-      --radius: 0.75rem;
-    }
-
-    .dark {
-      --background: 240 20% 8%;
-      --foreground: 0 0% 96%;
-      --card: 240 18% 11%;
-      --card-foreground: 0 0% 96%;
-      --popover: 240 18% 11%;
-      --popover-foreground: 0 0% 96%;
-      --primary: 258 78% 68%;
-      --primary-foreground: 240 20% 10%;
-      --secondary: 240 14% 17%;
-      --secondary-foreground: 0 0% 96%;
-      --muted: 240 14% 17%;
-      --muted-foreground: 240 8% 65%;
-      --accent: 258 30% 20%;
-      --accent-foreground: 258 80% 82%;
-      --destructive: 0 62% 42%;
-      --destructive-foreground: 0 0% 96%;
-      --border: 240 14% 22%;
-      --input: 240 14% 22%;
-      --ring: 258 78% 68%;
-    }
+@layer base {
+  :root {
+    --background: 240 25% 98.5%;
+    --foreground: 240 24% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 24% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 24% 10%;
+    --primary: 254 84% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 248 25% 94%;
+    --secondary-foreground: 240 20% 18%;
+    --muted: 240 16% 93%;
+    --muted-foreground: 240 10% 44%;
+    --accent: 254 100% 96%;
+    --accent-foreground: 254 70% 40%;
+    --destructive: 0 76% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 16% 88%;
+    --input: 240 16% 88%;
+    --ring: 254 84% 58%;
+    --radius: 0.85rem;
   }
 
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    body {
-      @apply bg-background text-foreground antialiased transition-colors duration-200;
-      background-image:
-        radial-gradient(
-          circle at 50% -20%,
-          hsl(var(--primary) / 0.12),
-          transparent 42rem
-        ),
-        radial-gradient(
-          circle at 90% 10%,
-          hsl(285 80% 60% / 0.06),
-          transparent 30rem
-        );
-    }
+  .dark {
+    --background: 240 22% 5%;
+    --foreground: 240 10% 96%;
+    --card: 240 18% 8.5%;
+    --card-foreground: 240 10% 96%;
+    --popover: 240 18% 8.5%;
+    --popover-foreground: 240 10% 96%;
+    --primary: 256 88% 68%;
+    --primary-foreground: 240 24% 8%;
+    --secondary: 240 14% 14%;
+    --secondary-foreground: 240 10% 94%;
+    --muted: 240 14% 14%;
+    --muted-foreground: 240 8% 62%;
+    --accent: 256 36% 18%;
+    --accent-foreground: 256 86% 84%;
+    --destructive: 0 68% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 14% 17%;
+    --input: 240 14% 17%;
+    --ring: 256 88% 68%;
   }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200;
+    background-image:
+      radial-gradient(
+        ellipse 80% 50% at 50% -18%,
+        hsl(var(--primary) / 0.14),
+        transparent 65%
+      ),
+      radial-gradient(
+        circle at 88% 12%,
+        hsl(292 84% 61% / 0.08),
+        transparent 34rem
+      );
+  }
+}
+
+@layer utilities {
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      hsl(var(--foreground) / 0.08) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+}

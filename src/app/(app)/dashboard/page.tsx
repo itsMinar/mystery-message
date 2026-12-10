@@ -160,9 +160,9 @@ export default function DashboardPage() {
               type="text"
               value={profileUrl}
               readOnly
-              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-xs text-white outline-none placeholder:text-white/50 sm:text-sm"
             />
-            <Button onClick={copyToClipboard} className="rounded-xl bg-white text-primary hover:bg-white/90">
+            <Button onClick={copyToClipboard} className="rounded-xl bg-white font-semibold text-[#241443] hover:bg-white/90">
               <Copy className="mr-2 h-4 w-4" /> Copy link
             </Button>
           </div>
