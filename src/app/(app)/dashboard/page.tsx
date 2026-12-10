@@ -12,7 +12,7 @@ import axios, { AxiosError } from 'axios';
 import { Loader2, RefreshCcw } from 'lucide-react';
 import { User } from 'next-auth';
 import { useSession } from 'next-auth/react';
-import { Key, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -25,12 +25,17 @@ export default function DashboardPage() {
   const [isSwitchLoading, setIsSwitchLoading] = useState(false);
 
   const handleDeleteMessage = async (messageId: string) => {
-    setMessages(messages.filter((message) => message._id !== messageId));
+    setMessages(
+      messages.filter((message) => message._id.toString() !== messageId)
+    );
   };
 
   // zod implementation
   const form = useForm<z.infer<typeof acceptMessageSchema>>({
     resolver: zodResolver(acceptMessageSchema),
+    defaultValues: {
+      acceptMessages: false,
+    },
   });
 
   const { watch, register, setValue } = form;
@@ -164,7 +169,7 @@ export default function DashboardPage() {
         {messages.length > 0 ? (
           messages.map((message) => (
             <MessageCard
-              key={message._id as Key}
+              key={message._id.toString()}
               message={message}
               onMessageDelete={handleDeleteMessage}
             />
