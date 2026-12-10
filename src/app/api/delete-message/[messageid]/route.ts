@@ -4,13 +4,13 @@ import UserModel from '@/model/User';
 import { User, getServerSession } from 'next-auth';
 
 type DeleteParamsType = {
-  params: {
+  params: Promise<{
     messageid: string;
-  };
+  }>;
 };
 
 export async function DELETE(request: Request, { params }: DeleteParamsType) {
-  const messageId = params.messageid;
+  const { messageid: messageId } = await params;
 
   await dbConnect();
 
