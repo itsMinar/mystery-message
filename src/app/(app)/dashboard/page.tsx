@@ -1,5 +1,6 @@
 'use client';
 
+import DashboardAuthState from '@/components/DashboardAuthState';
 import MessageCard from '@/components/MessageCard';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -17,7 +18,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 
 export default function DashboardPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -107,8 +108,12 @@ export default function DashboardPage() {
     }
   };
 
+  if (status === 'loading') {
+    return <DashboardAuthState status="loading" />;
+  }
+
   if (!session || !session.user) {
-    return <div>Please Login</div>;
+    return <DashboardAuthState status="unauthenticated" />;
   }
 
   const { username } = session?.user as User;
