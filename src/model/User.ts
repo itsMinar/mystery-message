@@ -1,23 +1,11 @@
 import { Document, Model, Schema, model, models } from 'mongoose';
 
-// Message interface
-export interface Message extends Document {
+// Message interface (stored in the separate `messages` collection)
+export interface Message {
+  _id: string;
   content: string;
-  createdAt: Date;
+  createdAt: Date | string;
 }
-
-// Message schema
-const MessageSchema: Schema<Message> = new Schema({
-  content: {
-    type: String,
-    required: [true, 'Message Content is Required'],
-  },
-  createdAt: {
-    type: Date,
-    required: [true, 'Message createdAt is Required'],
-    default: Date.now,
-  },
-});
 
 // User interface
 export interface User extends Document {
@@ -28,7 +16,6 @@ export interface User extends Document {
   verifyCodeExpiry: Date;
   isVerified: boolean;
   isAcceptingMessage: boolean;
-  messages: Message[];
 }
 
 // User schema
@@ -68,7 +55,6 @@ const UserSchema: Schema<User> = new Schema({
     type: Boolean,
     default: true,
   },
-  messages: [MessageSchema],
 });
 
 // User model

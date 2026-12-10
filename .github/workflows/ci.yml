@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Go vet & test
+        run: |
+          go vet ./src/app/api/internal/api ./src/app/api/health ./src/app/api/sign-up ./src/app/api/verify-code ./src/app/api/send-message ./src/app/api/get-messages ./src/app/api/accept-messages ./src/app/api/check-username-unique
+          go test -v ./src/app/api/internal/api
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint

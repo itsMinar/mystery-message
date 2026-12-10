@@ -163,6 +163,6 @@ This document summarizes the security vulnerabilities, runtime bugs, architectur
    - [x] Fix frontend bugs (`SignUpForm`, `MessageCard`, `dashboard`, `layout.tsx`)
    - [x] Return `200 OK` with `[]` for empty inbox in `get-messages`
 3. **Scale & Operations:**
-   - [ ] Migrate `messages` to a separate MongoDB collection with pagination and indexes
-   - [ ] Add `/api/health`, structured logging, error monitoring, tests, and CI/CD
-   - [ ] Clean up unused Resend/React-Email files and dependencies
+   - [x] Migrate `messages` to a separate MongoDB collection with pagination and indexes
+   - [x] Add `/api/health`, structured logging (`log/slog`), Go unit tests, and GitHub Actions CI/CD
+   - [x] Clean up unused Resend/React-Email files and dependencies

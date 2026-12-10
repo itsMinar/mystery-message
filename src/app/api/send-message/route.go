@@ -56,12 +56,20 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	message := api.Message{
-		ID: bson.NewObjectID(), Content: input.Content, CreatedAt: time.Now().UTC(),
+	messagesCol, err := api.MessagesCollection(r.Context())
+	if err != nil {
+		log.Printf("connect to messages collection while sending message: %v", err)
+		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error in sending messages"))
+		return
 	}
-	if _, err := collection.UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{
-		"$push": bson.M{"messages": message},
-	}); err != nil {
+
+	message := api.StoredMessage{
+		ID:          bson.NewObjectID(),
+		RecipientID: user.ID,
+		Content:     input.Content,
+		CreatedAt:   time.Now().UTC(),
+	}
+	if _, err := messagesCol.InsertOne(r.Context(), message); err != nil {
 		log.Printf("save anonymous message: %v", err)
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error in sending messages"))
 		return

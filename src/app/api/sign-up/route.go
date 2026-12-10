@@ -123,7 +123,7 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		user := api.User{
 			ID: bson.NewObjectID(), Username: input.Username, Email: input.Email, Password: string(passwordHash),
 			VerifyCode: code, VerifyCodeExpiry: expiry, IsVerified: false,
-			IsAcceptingMessage: true, Messages: []api.Message{},
+			IsAcceptingMessage: true,
 		}
 		if _, err := collection.InsertOne(r.Context(), user); err != nil {
 			log.Printf("create pending registration: %v", err)

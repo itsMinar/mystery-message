@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -23,17 +24,23 @@ import (
 const databaseName = "mystery-message"
 
 var (
-	clientMu sync.Mutex
-	client   *mongo.Client
+	clientMu  sync.Mutex
+	client    *mongo.Client
+	indexOnce sync.Once
 
 	rateLimitMu sync.Mutex
 	rateLimits  = map[string][]time.Time{}
 )
 
-type Message struct {
-	ID        bson.ObjectID `bson:"_id" json:"_id"`
-	Content   string        `bson:"content" json:"content"`
-	CreatedAt time.Time     `bson:"createdAt" json:"createdAt"`
+func init() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
+}
+
+type StoredMessage struct {
+	ID          bson.ObjectID `bson:"_id" json:"_id"`
+	RecipientID bson.ObjectID `bson:"recipientId" json:"-"`
+	Content     string        `bson:"content" json:"content"`
+	CreatedAt   time.Time     `bson:"createdAt" json:"createdAt"`
 }
 
 type User struct {
@@ -46,7 +53,6 @@ type User struct {
 	VerifyCodeAttempts int           `bson:"verifyCodeAttempts" json:"-"`
 	IsVerified         bool          `bson:"isVerified" json:"isVerified"`
 	IsAcceptingMessage bool          `bson:"isAcceptingMessage" json:"isAcceptingMessage"`
-	Messages           []Message     `bson:"messages" json:"messages"`
 }
 
 type SessionUser struct {
@@ -77,7 +83,34 @@ func Database(ctx context.Context) (*mongo.Database, error) {
 		client = connectedClient
 	}
 
-	return client.Database(databaseName), nil
+	db := client.Database(databaseName)
+	indexOnce.Do(func() {
+		ensureIndexes(db)
+	})
+	return db, nil
+}
+
+func ensureIndexes(db *mongo.Database) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	_, err := db.Collection("messages").Indexes().CreateOne(ctx, mongo.IndexModel{
+		Keys: bson.D{
+			{Key: "recipientId", Value: 1},
+			{Key: "createdAt", Value: -1},
+		},
+	})
+	if err != nil {
+		slog.Warn("failed to ensure messages index", "error", err)
+	}
+
+	_, err = db.Collection("users").Indexes().CreateMany(ctx, []mongo.IndexModel{
+		{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)},
+		{Keys: bson.D{{Key: "username", Value: 1}}, Options: options.Index().SetUnique(true)},
+	})
+	if err != nil {
+		slog.Warn("failed to ensure users indexes", "error", err)
+	}
 }
 
 func Collection(ctx context.Context) (*mongo.Collection, error) {
@@ -86,6 +119,14 @@ func Collection(ctx context.Context) (*mongo.Collection, error) {
 		return nil, err
 	}
 	return database.Collection("users"), nil
+}
+
+func MessagesCollection(ctx context.Context) (*mongo.Collection, error) {
+	database, err := Database(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return database.Collection("messages"), nil
 }
 
 func Respond(w http.ResponseWriter, status int, payload any) {

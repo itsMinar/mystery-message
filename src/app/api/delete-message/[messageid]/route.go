@@ -27,21 +27,22 @@ func DELETE(w http.ResponseWriter, r *http.Request) {
 		api.Respond(w, http.StatusNotFound, api.ErrorPayload("Message not found or Already deleted"))
 		return
 	}
-	collection, err := api.Collection(r.Context())
+	messagesCol, err := api.MessagesCollection(r.Context())
 	if err != nil {
 		log.Printf("connect to database while deleting message: %v", err)
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error in Deleting message"))
 		return
 	}
-	result, err := collection.UpdateOne(r.Context(), bson.M{"_id": userID}, bson.M{
-		"$pull": bson.M{"messages": bson.M{"_id": messageID}},
+	result, err := messagesCol.DeleteOne(r.Context(), bson.M{
+		"_id":         messageID,
+		"recipientId": userID,
 	})
 	if err != nil {
 		log.Printf("delete inbox message: %v", err)
 		api.Respond(w, http.StatusInternalServerError, api.ErrorPayload("Error in Deleting message"))
 		return
 	}
-	if result.ModifiedCount == 0 {
+	if result.DeletedCount == 0 {
 		api.Respond(w, http.StatusNotFound, api.ErrorPayload("Message not found or Already deleted"))
 		return
 	}
