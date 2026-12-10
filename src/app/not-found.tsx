@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function NotFoundPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-16">
-      <div className="w-full max-w-xl rounded-[2rem] border border-border/70 bg-white px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-12">
+      <div className="w-full max-w-xl rounded-[2rem] border border-border/70 bg-card px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-12">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Compass className="h-8 w-8" /></span>
         <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-primary">Error 404</p>
         <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">This page is a mystery.</h1>

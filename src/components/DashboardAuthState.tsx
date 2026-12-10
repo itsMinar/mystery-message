@@ -14,7 +14,7 @@ export default function DashboardAuthState({
   if (status === 'loading') {
     return (
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-5 py-16 md:px-8">
-        <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-white px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-10">
+        <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-card px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-10">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Loader2 className="h-6 w-6 animate-spin" />
           </span>
@@ -34,7 +34,7 @@ export default function DashboardAuthState({
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-5 py-16 md:px-8">
-      <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-white px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-10">
+      <div className="w-full max-w-md rounded-[2rem] border border-border/70 bg-card px-7 py-12 text-center shadow-2xl shadow-primary/10 sm:px-10">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <LockKeyhole className="h-6 w-6" />
         </span>

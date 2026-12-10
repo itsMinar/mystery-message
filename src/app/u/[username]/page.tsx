@@ -22,7 +22,7 @@ export default async function SendMessagePage({
 
   return (
     <main className="flex flex-1 items-center px-5 py-12 md:px-8">
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-white shadow-2xl shadow-primary/10 md:grid-cols-[0.85fr_1.15fr]">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-2xl shadow-primary/10 md:grid-cols-[0.85fr_1.15fr]">
         <section className="relative flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#241443] via-[#392278] to-primary p-8 text-white md:p-10">
           <div className="absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
           <Link href="/" className="relative inline-flex items-center gap-2 text-sm font-bold text-white/75 hover:text-white"><MessageCircle className="h-4 w-4" /> mysterymessage</Link>

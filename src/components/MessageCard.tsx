@@ -45,7 +45,7 @@ export default function MessageCard({
   };
 
   return (
-    <Card className="group rounded-3xl border-border/70 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5">
+    <Card className="group rounded-3xl border-border/70 bg-card shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10">
       <CardHeader className="p-5">
         <div className="flex items-start justify-between gap-4">
           <CardTitle className="whitespace-pre-wrap break-words text-base font-medium leading-7">
@@ -53,7 +53,7 @@ export default function MessageCard({
           </CardTitle>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Delete message" className="h-9 w-9 shrink-0 rounded-xl text-muted-foreground opacity-70 transition hover:bg-red-50 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100">
+              <Button variant="ghost" size="icon" aria-label="Delete message" className="h-9 w-9 shrink-0 rounded-xl text-muted-foreground opacity-70 transition hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100">
                 <Trash2 className="h-4 w-4" />
               </Button>
             </AlertDialogTrigger>

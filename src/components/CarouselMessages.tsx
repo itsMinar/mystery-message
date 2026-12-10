@@ -19,7 +19,7 @@ export default function CarouselMessages() {
       <CarouselContent>
         {messages.map((message, index) => (
           <CarouselItem key={index} className="px-2 pb-2">
-            <Card className="min-h-52 overflow-hidden rounded-3xl border-border/70 bg-gradient-to-br from-white to-violet-50/70 shadow-sm">
+            <Card className="min-h-52 overflow-hidden rounded-3xl border-border/70 bg-gradient-to-br from-card to-primary/5 shadow-sm">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base font-bold">{message.title}</CardTitle>

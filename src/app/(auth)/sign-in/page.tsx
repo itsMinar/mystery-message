@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <main className="flex flex-1 items-center px-5 py-12 md:px-8">
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-white shadow-2xl shadow-primary/10 md:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-2xl shadow-primary/10 md:grid-cols-2">
         <section className="relative hidden min-h-[620px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#241443] via-[#392278] to-primary p-10 text-white md:flex">
           <div className="absolute -right-20 top-24 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl" />
           <Link href="/" className="relative inline-flex items-center gap-2 text-sm font-bold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back home</Link>

@@ -138,7 +138,7 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Your message board</h1>
           <p className="mt-3 text-muted-foreground">A little space for the honest things people want to tell you.</p>
         </div>
-        <Button variant="outline" className="rounded-full bg-white" onClick={() => fetchMessages(true)} disabled={isLoading}>
+        <Button variant="outline" className="rounded-full bg-card" onClick={() => fetchMessages(true)} disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCcw className="mr-2 h-4 w-4" />}
           Refresh inbox
         </Button>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
           </a>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-border/70 bg-white p-6 shadow-sm sm:p-7">
+        <div className="flex flex-col justify-between rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-7">
           <div>
             <p className="text-sm font-semibold text-muted-foreground">Inbox status</p>
             <div className="mt-4 flex items-center justify-between gap-4">
@@ -213,7 +213,7 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-border bg-white/70 px-6 py-14 text-center">
+          <div className="rounded-3xl border border-dashed border-border bg-card/70 px-6 py-14 text-center backdrop-blur-sm">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Inbox className="h-6 w-6" /></span>
             <h3 className="mt-5 text-lg font-bold">Your inbox is waiting</h3>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">Share your link with friends. Their anonymous messages will show up right here.</p>
