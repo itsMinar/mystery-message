@@ -55,13 +55,13 @@ export default function SendMessageForm({ username }: SendMessageFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <FormField
           control={form.control}
           name="content"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Send Anonymous Message to @{username}</FormLabel>
+              <FormLabel className="text-sm font-bold">Your note to @{username}</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Write your anonymous message here"
@@ -75,13 +75,13 @@ export default function SendMessageForm({ username }: SendMessageFormProps) {
         />
         <div className="flex justify-center">
           {isLoading ? (
-            <Button disabled>
+            <Button disabled className="h-12 w-full rounded-xl">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Please wait
             </Button>
           ) : (
-            <Button type="submit" disabled={isLoading || !messageContent}>
-              Send It
+            <Button type="submit" disabled={isLoading || !messageContent} className="h-12 w-full rounded-xl">
+              Send anonymous message
             </Button>
           )}
         </div>

@@ -56,7 +56,7 @@ export default function SignInForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <FormField
           name="identifier"
           control={form.control}
@@ -64,7 +64,7 @@ export default function SignInForm() {
             <FormItem>
               <FormLabel>Email or Username</FormLabel>
               <FormControl>
-                <Input placeholder="Email/Username" {...field} />
+                <Input autoComplete="username" placeholder="you@example.com or username" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -77,14 +77,14 @@ export default function SignInForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="password" {...field} />
+                <Input type="password" autoComplete="current-password" placeholder="Your password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" disabled={isLoading} className="h-12 w-full rounded-xl">
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please Wait

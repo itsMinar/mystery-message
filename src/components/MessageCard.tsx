@@ -17,7 +17,7 @@ import { Message } from '@/model/User';
 import { ApiResponse } from '@/types/ApiResponse';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import { X } from 'lucide-react';
+import { Clock3, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type MessageCardProps = {
@@ -38,14 +38,16 @@ export default function MessageCard({
   };
 
   return (
-    <Card className="card-bordered">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>{message.content}</CardTitle>
+    <Card className="group rounded-3xl border-border/70 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5">
+      <CardHeader className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <CardTitle className="whitespace-pre-wrap break-words text-base font-medium leading-7">
+            “{message.content}”
+          </CardTitle>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive">
-                <X className="h-5 w-5" />
+              <Button variant="ghost" size="icon" aria-label="Delete message" className="h-9 w-9 shrink-0 rounded-xl text-muted-foreground opacity-70 transition hover:bg-red-50 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100">
+                <Trash2 className="h-4 w-4" />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -67,7 +69,8 @@ export default function MessageCard({
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        <div className="text-sm">
+        <div className="mt-4 flex items-center gap-1.5 border-t border-border/70 pt-4 text-xs font-medium text-muted-foreground">
+          <Clock3 className="h-3.5 w-3.5" />
           {dayjs(message.createdAt).format('MMM D, YYYY h:mm A')}
         </div>
       </CardHeader>

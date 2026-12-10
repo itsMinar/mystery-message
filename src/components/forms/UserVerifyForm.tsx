@@ -59,7 +59,7 @@ export default function UserVerifyForm({ username }: UserVerifyFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <FormField
           name="code"
           control={form.control}
@@ -67,14 +67,14 @@ export default function UserVerifyForm({ username }: UserVerifyFormProps) {
             <FormItem>
               <FormLabel>Verification Code</FormLabel>
               <FormControl>
-                <Input placeholder="code" {...field} />
+                <Input inputMode="numeric" autoComplete="one-time-code" placeholder="Enter your verification code" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="h-12 w-full rounded-xl">
           {isSubmitting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying

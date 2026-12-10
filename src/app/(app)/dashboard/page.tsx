@@ -2,14 +2,13 @@
 
 import MessageCard from '@/components/MessageCard';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Message } from '@/model/User';
 import { acceptMessageSchema } from '@/schemas/acceptMessageSchema';
 import { ApiResponse } from '@/types/ApiResponse';
 import { zodResolver } from '@hookform/resolvers/zod';
 import axios, { AxiosError } from 'axios';
-import { Loader2, RefreshCcw } from 'lucide-react';
+import { ArrowUpRight, Copy, Inbox, Loader2, RefreshCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { User } from 'next-auth';
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
@@ -122,62 +121,97 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="mx-4 my-8 w-full max-w-6xl rounded bg-white p-6 md:mx-8 lg:mx-auto">
-      <h1 className="mb-4 text-4xl font-bold">User Dashboard</h1>
-
-      <div className="mb-4">
-        <h2 className="mb-2 text-lg font-semibold">Copy Your Unique Link</h2>{' '}
-        <div className="flex items-center">
-          <input
-            type="text"
-            value={profileUrl}
-            disabled
-            className="input input-bordered mr-2 w-full p-2"
-          />
-          <Button onClick={copyToClipboard}>Copy</Button>
+    <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 md:px-8 md:py-14">
+      <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div>
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+            <Sparkles className="h-3.5 w-3.5" /> Your private corner
+          </p>
+          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Your message board</h1>
+          <p className="mt-3 text-muted-foreground">A little space for the honest things people want to tell you.</p>
         </div>
+        <Button variant="outline" className="rounded-full bg-white" onClick={() => fetchMessages(true)} disabled={isLoading}>
+          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCcw className="mr-2 h-4 w-4" />}
+          Refresh inbox
+        </Button>
       </div>
 
-      <div className="mb-4">
-        <Switch
-          {...register('acceptMessages')}
-          checked={acceptMessages}
-          onCheckedChange={handleSwitchChange}
-          disabled={isSwitchLoading}
-        />
-        <span className="ml-2">
-          Accept Messages: {acceptMessages ? 'On' : 'Off'}
-        </span>
-      </div>
-      <Separator />
-
-      <Button
-        className="mt-4"
-        variant="outline"
-        onClick={(e) => {
-          e.preventDefault();
-          fetchMessages(true);
-        }}
-      >
-        {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <RefreshCcw className="h-4 w-4" />
-        )}
-      </Button>
-      <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {messages.length > 0 ? (
-          messages.map((message) => (
-            <MessageCard
-              key={message._id.toString()}
-              message={message}
-              onMessageDelete={handleDeleteMessage}
+      <section className="mb-8 grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
+        <div className="rounded-3xl bg-gradient-to-br from-[#25154d] via-[#392278] to-primary p-6 text-white shadow-xl shadow-primary/15 sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-semibold text-white/70"><ShieldCheck className="h-4 w-4" /> Your anonymous link</p>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight">Let them say it out loud.</h2>
+              <p className="mt-2 max-w-lg text-sm leading-6 text-white/70">Share your personal link and get honest notes from the people around you.</p>
+            </div>
+            <span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-white/10 sm:flex"><ArrowUpRight className="h-6 w-6" /></span>
+          </div>
+          <div className="mt-6 flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 sm:flex-row">
+            <input
+              aria-label="Your public message link"
+              type="text"
+              value={profileUrl}
+              readOnly
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
-          ))
+            <Button onClick={copyToClipboard} className="rounded-xl bg-white text-primary hover:bg-white/90">
+              <Copy className="mr-2 h-4 w-4" /> Copy link
+            </Button>
+          </div>
+          <a href={profileUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-white/75 hover:text-white">
+            Preview your page <ArrowUpRight className="h-3 w-3" />
+          </a>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-3xl border border-border/70 bg-white p-6 shadow-sm sm:p-7">
+          <div>
+            <p className="text-sm font-semibold text-muted-foreground">Inbox status</p>
+            <div className="mt-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xl font-bold">{acceptMessages ? 'Open for messages' : 'Taking a break'}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{acceptMessages ? 'Anyone with your link can write to you.' : 'Your link is paused for now.'}</p>
+              </div>
+              <Switch
+                {...register('acceptMessages')}
+                checked={acceptMessages}
+                onCheckedChange={handleSwitchChange}
+                disabled={isSwitchLoading}
+              />
+            </div>
+          </div>
+          <div className="mt-6 flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+            <span className={`h-2 w-2 rounded-full ${acceptMessages ? 'bg-emerald-500' : 'bg-muted-foreground'}`} />
+            {isSwitchLoading ? 'Updating your status…' : acceptMessages ? 'Messages are enabled' : 'Messages are paused'}
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Inbox className="h-5 w-5 text-primary" /> Your inbox</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Messages are private and anonymous.</p>
+          </div>
+          <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">{messages.length} {messages.length === 1 ? 'message' : 'messages'}</span>
+        </div>
+        {messages.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {messages.map((message) => (
+              <MessageCard
+                key={message._id.toString()}
+                message={message}
+                onMessageDelete={handleDeleteMessage}
+              />
+            ))}
+          </div>
         ) : (
-          <p>No messages to display.</p>
+          <div className="rounded-3xl border border-dashed border-border bg-white/70 px-6 py-14 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Inbox className="h-6 w-6" /></span>
+            <h3 className="mt-5 text-lg font-bold">Your inbox is waiting</h3>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">Share your link with friends. Their anonymous messages will show up right here.</p>
+          </div>
         )}
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

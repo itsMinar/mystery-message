@@ -3,6 +3,7 @@
 import { User } from 'next-auth';
 import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
 
 export default function Navbar() {
@@ -10,32 +11,52 @@ export default function Navbar() {
   const user: User = session?.user as User;
 
   return (
-    <nav className="bg-gray-900 p-4 text-white shadow-md md:p-6">
-      <div className="container mx-auto flex flex-col items-center justify-between md:flex-row">
-        <Link href="/" className="mb-4 text-xl font-bold md:mb-0">
-          Mystery Message
+    <nav className="sticky top-0 z-30 border-b border-border/70 bg-background/85 px-5 py-4 backdrop-blur-xl md:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between">
+        <Link href="/" className="group flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:-rotate-6">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <span className="text-lg font-extrabold tracking-tight">
+            mystery<span className="text-primary">message</span>
+          </span>
         </Link>
-        {session ? (
-          <>
-            <span className="mr-4">Welcome, {user.username || user.email}</span>
+        <div className="flex items-center gap-3">
+          {session ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-secondary hover:text-foreground sm:inline-flex"
+              >
+                Dashboard
+              </Link>
+              <span className="hidden text-sm text-muted-foreground md:block">
+                Hey, <span className="font-semibold text-foreground">{user.username || user.email}</span>
+              </span>
             <Button
               onClick={() => signOut()}
-              className="w-full bg-slate-100 text-black md:w-auto"
-              variant="outline"
+              className="rounded-full px-5"
+              variant="secondary"
             >
-              Sign Out
+                Sign out <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          </>
-        ) : (
-          <Link href="/sign-in">
-            <Button
-              className="w-full bg-slate-100 text-black md:w-auto"
-              variant={'outline'}
-            >
-              Sign In
+            </>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="hidden text-sm font-semibold text-muted-foreground transition hover:text-foreground sm:block"
+              >
+                Sign in
+              </Link>
+              <Link href="/sign-up">
+                <Button className="rounded-full px-5 shadow-lg shadow-primary/20">
+                  Get started <Sparkles className="ml-2 h-4 w-4" />
             </Button>
           </Link>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );
