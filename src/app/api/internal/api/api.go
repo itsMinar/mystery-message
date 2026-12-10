@@ -1,0 +1,171 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"sync"
+	"time"
+
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo/readpref"
+)
+
+const databaseName = "mystery-message"
+
+var (
+	clientMu sync.Mutex
+	client   *mongo.Client
+)
+
+type Message struct {
+	ID        bson.ObjectID `bson:"_id" json:"_id"`
+	Content   string        `bson:"content" json:"content"`
+	CreatedAt time.Time     `bson:"createdAt" json:"createdAt"`
+}
+
+type User struct {
+	ID                 bson.ObjectID `bson:"_id" json:"_id"`
+	Username           string        `bson:"username" json:"username"`
+	Email              string        `bson:"email" json:"email"`
+	Password           string        `bson:"password" json:"password"`
+	VerifyCode         string        `bson:"verifyCode" json:"verifyCode"`
+	VerifyCodeExpiry   time.Time     `bson:"verifyCodeExpiry" json:"verifyCodeExpiry"`
+	IsVerified         bool          `bson:"isVerified" json:"isVerified"`
+	IsAcceptingMessage bool          `bson:"isAcceptingMessage" json:"isAcceptingMessage"`
+	Messages           []Message     `bson:"messages" json:"messages"`
+}
+
+type SessionUser struct {
+	ID       string `json:"_id"`
+	Username string `json:"username"`
+}
+
+var ErrUnauthenticated = errors.New("not authenticated")
+
+func Database(ctx context.Context) (*mongo.Database, error) {
+	clientMu.Lock()
+	defer clientMu.Unlock()
+
+	if client == nil {
+		uri := os.Getenv("MONGODB_URI")
+		if uri == "" {
+			return nil, errors.New("MONGODB_URI is not configured")
+		}
+
+		connectedClient, err := mongo.Connect(options.Client().ApplyURI(uri))
+		if err != nil {
+			return nil, fmt.Errorf("connect to MongoDB: %w", err)
+		}
+		if err := connectedClient.Ping(ctx, readpref.Primary()); err != nil {
+			_ = connectedClient.Disconnect(context.Background())
+			return nil, fmt.Errorf("ping MongoDB: %w", err)
+		}
+		client = connectedClient
+	}
+
+	return client.Database(databaseName), nil
+}
+
+func Collection(ctx context.Context) (*mongo.Collection, error) {
+	database, err := Database(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return database.Collection("users"), nil
+}
+
+func Respond(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(payload); err != nil {
+		fmt.Printf("encode API response: %v\n", err)
+	}
+}
+
+func DecodeJSON(w http.ResponseWriter, r *http.Request, destination any) error {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
+	return decoder.Decode(destination)
+}
+
+func AuthenticatedUser(r *http.Request) (*SessionUser, error) {
+	baseURL := os.Getenv("NEXTAUTH_URL_INTERNAL")
+	if baseURL == "" {
+		baseURL = os.Getenv("NEXTAUTH_URL")
+	}
+	if baseURL == "" {
+		scheme := r.Header.Get("X-Forwarded-Proto")
+		if scheme == "" {
+			scheme = "http"
+		}
+		baseURL = scheme + "://" + r.Host
+	}
+
+	sessionURL, err := url.JoinPath(baseURL, "/api/auth/session")
+	if err != nil {
+		return nil, fmt.Errorf("build NextAuth session URL: %w", err)
+	}
+
+	request, err := http.NewRequestWithContext(r.Context(), http.MethodGet, sessionURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create NextAuth session request: %w", err)
+	}
+	if cookie := r.Header.Get("Cookie"); cookie != "" {
+		request.Header.Set("Cookie", cookie)
+	}
+
+	response, err := (&http.Client{Timeout: 5 * time.Second}).Do(request)
+	if err != nil {
+		return nil, fmt.Errorf("request NextAuth session: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("NextAuth session endpoint returned %d", response.StatusCode)
+	}
+
+	var session struct {
+		User *SessionUser `json:"user"`
+	}
+	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&session); err != nil {
+		return nil, fmt.Errorf("decode NextAuth session: %w", err)
+	}
+	if session.User == nil || session.User.ID == "" {
+		return nil, ErrUnauthenticated
+	}
+	return session.User, nil
+}
+
+func RequireUser(w http.ResponseWriter, r *http.Request) (*SessionUser, bool) {
+	user, err := AuthenticatedUser(r)
+	if errors.Is(err, ErrUnauthenticated) {
+		Respond(w, http.StatusUnauthorized, ErrorPayload("Not Authenticated!"))
+		return nil, false
+	}
+	if err != nil {
+		log.Printf("verify NextAuth session: %v", err)
+		Respond(w, http.StatusBadGateway, ErrorPayload("Unable to verify session"))
+		return nil, false
+	}
+	return user, true
+}
+
+func ObjectID(id string) (bson.ObjectID, error) {
+	parsed, err := bson.ObjectIDFromHex(strings.TrimSpace(id))
+	if err != nil {
+		return bson.NilObjectID, err
+	}
+	return parsed, nil
+}
+
+func ErrorPayload(message string) map[string]any {
+	return map[string]any{"success": false, "message": message}
+}

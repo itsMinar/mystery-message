@@ -15,6 +15,17 @@ privacy and confidentiality.
 - **Cross-Platform**: Accessible from various devices, including desktops and
   mobile devices.
 
+## API runtime
+
+The application APIs use Next.js experimental Go Route Handlers, enabled with
+`experimental.goRoutes` in `next.config.mjs`. Go 1.24 or newer must be available
+on `PATH` when running the development server or production build. The
+NextAuth endpoint remains a TypeScript route; the other API handlers are Go
+routes under `src/app/api`.
+
+Use the existing `.env.sample` as a reference for the required MongoDB, Resend,
+and NextAuth environment variables.
+
 ## Screenshots
 
 Here are some screenshots of the application:
